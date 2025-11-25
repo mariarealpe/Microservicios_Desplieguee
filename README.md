@@ -87,3 +87,43 @@ Reemplaza `<player-uuid>` y `<game-uuid>` con los identificadores devueltos por 
 
 Estos endpoints ayudan a mostrar que cada microservicio está expuesto y saludable.
 
+## Despliegue en Render
+
+### 1. Preparar el artefacto
+
+```powershell
+./mvnw clean package -DskipTests
+```
+
+El JAR se genera en `target/Microservicios_Despliegue-0.0.1-SNAPSHOT.jar`.
+
+### 2. Variables de entorno sugeridas
+
+| Variable               | Valor                           | Descripción                                    |
+|------------------------|---------------------------------|------------------------------------------------|
+| `PORT`                 | (Render la asigna automáticamente) | No modificar, el `server.port` ya la usa.      |
+| `SPRING_PROFILES_ACTIVE` | `render` (opcional)            | Si deseas un perfil dedicado para Render.      |
+| `JAVA_OPTS`            | `-XX:+UseContainerSupport` (ej.) | Ajustes de JVM opcionales.                     |
+
+### 3. Procfile
+
+Render lee el archivo `Procfile` ya incluido con:
+
+```
+web: java $JAVA_OPTS -jar target/Microservicios_Despliegue-0.0.1-SNAPSHOT.jar
+```
+
+### 4. Crear servicio Web en Render
+
+1. Conecta tu repo de GitHub/GitLab en Render.
+2. Elige **New > Web Service > Build & Deploy from a Git repository**.
+3. Selecciona la rama principal y región más cercana.
+4. Build command: `./mvnw clean package -DskipTests`
+5. Start command: `java $JAVA_OPTS -jar target/Microservicios_Despliegue-0.0.1-SNAPSHOT.jar`
+6. Revisa y guarda. Render hará el primer deploy automáticamente.
+
+### 5. Verificación
+
+- Sigue los deploy logs hasta ver `Tomcat started on port ...`.
+- Abre la URL pública de Render y prueba `GET /api/v1/games` o `/actuator/health`.
+- Configura auto-deploy para futuros pushes y, si lo deseas, alertas en la pestaña **Metrics**.
